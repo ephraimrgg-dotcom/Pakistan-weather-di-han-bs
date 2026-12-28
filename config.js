@@ -1,0 +1,166 @@
+/* PakMet Web — Verified Endpoints, 9 Independent NWP Models, 68+ Pakistan Cities, 27 ICAO Stations */
+window.PAKMET_CONFIG = {
+  OPEN_METEO_FORECAST: 'https://api.open-meteo.com/v1/forecast',
+  OPEN_METEO_GEOCODING: 'https://geocoding-api.open-meteo.com/v1/search',
+  OPEN_METEO_META_BASE: 'https://api.open-meteo.com/data',
+  RAINVIEWER_MAPS: 'https://api.rainviewer.com/public/weather-maps.json',
+  AVIATION_WEATHER_METAR: 'https://aviationweather.gov/api/data/metar',
+  EUMETSAT_WMS_BASE: 'https://view.eumetsat.int/geoserver/wms',
+  CARTO_DARK_TILES: 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',
+
+  DEFAULT_CITY_ID: 'islamabad',
+
+  PROVINCES: [
+    { code: 'ALL', name: 'All Provinces' },
+    { code: 'ICT', name: 'Islamabad Capital Territory' },
+    { code: 'PB', name: 'Punjab' },
+    { code: 'SD', name: 'Sindh' },
+    { code: 'KP', name: 'Khyber Pakhtunkhwa' },
+    { code: 'BA', name: 'Balochistan' },
+    { code: 'GB', name: 'Gilgit-Baltistan' },
+    { code: 'AJK', name: 'Azad Jammu & Kashmir' }
+  ],
+
+  MODEL_COLORS: [
+    '#38bdf8', '#a78bfa', '#34d399', '#fbbf24', '#fb7185',
+    '#60a5fa', '#2dd4bf', '#f97316', '#e879f9'
+  ],
+
+  // 9 genuinely independent global NWP/AI forecast systems covering Pakistan
+  NINE_MODELS: [
+    { id: 'ecmwf_ifs', apiParam: 'ecmwf_ifs', fallback: 'ecmwf_ifs025', metaPath: 'ecmwf_ifs', name: 'ECMWF IFS', shortName: 'IFS', agency: 'ECMWF', res: '~9 km', days: 10, weight: 1.35, ai: false },
+    { id: 'ecmwf_aifs', apiParam: 'ecmwf_aifs025_single', fallback: 'ecmwf_aifs025', metaPath: 'ecmwf_aifs025_single', name: 'ECMWF AIFS', shortName: 'AIFS', agency: 'ECMWF AI', res: '~28 km', days: 10, weight: 1.15, ai: true },
+    { id: 'gfs_global', apiParam: 'gfs_global', fallback: 'gfs_seamless', metaPath: 'ncep_gfs013', name: 'NOAA GFS', shortName: 'GFS', agency: 'NOAA / NCEP', res: '~13–25 km', days: 10, weight: 1.15, ai: false },
+    { id: 'icon_global', apiParam: 'icon_global', fallback: 'icon_seamless', metaPath: 'dwd_icon', name: 'DWD ICON', shortName: 'ICON', agency: 'DWD Germany', res: '~13 km', days: 7, weight: 1.25, ai: false },
+    { id: 'gem_global', apiParam: 'gem_global', fallback: 'gem_seamless', metaPath: 'cmc_gem_gdps', name: 'CMC GEM', shortName: 'GEM', agency: 'ECCC Canada', res: '~15 km', days: 10, weight: 1.05, ai: false },
+    { id: 'ukmo_global', apiParam: 'ukmo_global_deterministic_10km', fallback: 'ukmo_seamless', metaPath: 'ukmo_global_deterministic_10km', name: 'UKMO Global', shortName: 'UKMO', agency: 'UK Met Office', res: '~10 km', days: 7, weight: 1.25, ai: false },
+    { id: 'jma_gsm', apiParam: 'jma_gsm', fallback: 'jma_seamless', metaPath: 'jma_gsm', name: 'JMA GSM', shortName: 'JMA', agency: 'JMA Japan', res: '~20–55 km', days: 10, weight: 1.00, ai: false },
+    { id: 'meteofrance_arpege', apiParam: 'meteofrance_arpege_world', fallback: 'meteofrance_seamless', metaPath: 'meteofrance_arpege_world025', name: 'Météo-France ARPEGE', shortName: 'ARPEGE', agency: 'Météo-France', res: '~25 km', days: 4, weight: 0.95, ai: false },
+    { id: 'cma_grapes', apiParam: 'cma_grapes_global', fallback: null, metaPath: 'cma_grapes_global', name: 'CMA GRAPES', shortName: 'GRAPES', agency: 'CMA China', res: '~15–25 km', days: 10, weight: 0.95, ai: false }
+  ],
+
+  SATELLITE_PRODUCTS: [
+    { id: 'ir108', short: 'IR 10.8', label: 'Infrared 10.8 µm', layer: 'msg_iodc:ir108', desc: '24/7 thermal infrared cloud-top temperature imagery (Meteosat-9 IODC at 45.5°E).' },
+    { id: 'natural', short: 'Natural RGB', label: 'Natural Color RGB', layer: 'msg_iodc:rgb_natural', desc: 'True-tone daytime RGB using solar channels (0.6, 0.8, 1.6 µm).' },
+    { id: 'wv062', short: 'WV 6.2', label: 'Water Vapour 6.2 µm', layer: 'msg_iodc:wv062', desc: 'Upper-tropospheric moisture & jet-stream dynamics.' },
+    { id: 'vis006', short: 'VIS 0.6', label: 'Visible 0.6 µm', layer: 'msg_iodc:vis006', desc: 'High-resolution daytime visible cloud reflectance.' },
+    { id: 'airmass', short: 'Air Mass', label: 'Air Mass RGB', layer: 'msg_iodc:rgb_airmass', desc: 'Synoptic air-mass boundaries, PV anomalies & cyclogenesis.' },
+    { id: 'convection', short: 'Convection', label: 'Convection RGB', layer: 'msg_iodc:rgb_convection', desc: 'Deep convection & severe storm cloud-top microphysics.' }
+  ],
+
+  // 68+ curated locations spanning all 7 provinces & territories of Pakistan
+  CITIES: [
+    { id: 'islamabad', name: 'Islamabad', province: 'ICT', provinceName: 'Islamabad Capital Territory', lat: 33.6844, lon: 73.0479, elev: 540 },
+    // Punjab
+    { id: 'lahore', name: 'Lahore', province: 'PB', provinceName: 'Punjab', lat: 31.5497, lon: 74.3436, elev: 217 },
+    { id: 'rawalpindi', name: 'Rawalpindi', province: 'PB', provinceName: 'Punjab', lat: 33.5651, lon: 73.0169, elev: 508 },
+    { id: 'faisalabad', name: 'Faisalabad', province: 'PB', provinceName: 'Punjab', lat: 31.4504, lon: 73.1350, elev: 184 },
+    { id: 'multan', name: 'Multan', province: 'PB', provinceName: 'Punjab', lat: 30.1575, lon: 71.5249, elev: 122 },
+    { id: 'sialkot', name: 'Sialkot', province: 'PB', provinceName: 'Punjab', lat: 32.4945, lon: 74.5229, elev: 256 },
+    { id: 'gujranwala', name: 'Gujranwala', province: 'PB', provinceName: 'Punjab', lat: 32.1877, lon: 74.1945, elev: 226 },
+    { id: 'bahawalpur', name: 'Bahawalpur', province: 'PB', provinceName: 'Punjab', lat: 29.3956, lon: 71.6836, elev: 117 },
+    { id: 'sargodha', name: 'Sargodha', province: 'PB', provinceName: 'Punjab', lat: 32.0836, lon: 72.6711, elev: 189 },
+    { id: 'gujrat', name: 'Gujrat', province: 'PB', provinceName: 'Punjab', lat: 32.5731, lon: 74.0750, elev: 233 },
+    { id: 'jhelum', name: 'Jhelum', province: 'PB', provinceName: 'Punjab', lat: 32.9425, lon: 73.7257, elev: 234 },
+    { id: 'murree', name: 'Murree', province: 'PB', provinceName: 'Punjab', lat: 33.9070, lon: 73.3943, elev: 2291 },
+    { id: 'dg_khan', name: 'Dera Ghazi Khan', province: 'PB', provinceName: 'Punjab', lat: 30.0489, lon: 70.6455, elev: 118 },
+    { id: 'ry_khan', name: 'Rahim Yar Khan', province: 'PB', provinceName: 'Punjab', lat: 28.4212, lon: 70.2989, elev: 88 },
+    { id: 'sahiwal', name: 'Sahiwal', province: 'PB', provinceName: 'Punjab', lat: 30.6682, lon: 73.1114, elev: 152 },
+    { id: 'okara', name: 'Okara', province: 'PB', provinceName: 'Punjab', lat: 30.8081, lon: 73.4458, elev: 173 },
+    { id: 'mianwali', name: 'Mianwali', province: 'PB', provinceName: 'Punjab', lat: 32.5839, lon: 71.5370, elev: 210 },
+    { id: 'chakwal', name: 'Chakwal', province: 'PB', provinceName: 'Punjab', lat: 32.9328, lon: 72.8630, elev: 524 },
+    { id: 'attock', name: 'Attock', province: 'PB', provinceName: 'Punjab', lat: 33.7660, lon: 72.3609, elev: 348 },
+    { id: 'kasur', name: 'Kasur', province: 'PB', provinceName: 'Punjab', lat: 31.1156, lon: 74.4467, elev: 218 },
+    { id: 'sheikhupura', name: 'Sheikhupura', province: 'PB', provinceName: 'Punjab', lat: 31.7131, lon: 73.9783, elev: 236 },
+    { id: 'jhang', name: 'Jhang', province: 'PB', provinceName: 'Punjab', lat: 31.2698, lon: 72.3181, elev: 158 },
+    { id: 'bhakkar', name: 'Bhakkar', province: 'PB', provinceName: 'Punjab', lat: 31.6253, lon: 71.0657, elev: 159 },
+    { id: 'bahawalnagar', name: 'Bahawalnagar', province: 'PB', provinceName: 'Punjab', lat: 29.9987, lon: 73.2536, elev: 163 },
+    // Sindh
+    { id: 'karachi', name: 'Karachi', province: 'SD', provinceName: 'Sindh', lat: 24.8607, lon: 67.0011, elev: 8 },
+    { id: 'hyderabad', name: 'Hyderabad', province: 'SD', provinceName: 'Sindh', lat: 25.3960, lon: 68.3578, elev: 13 },
+    { id: 'sukkur', name: 'Sukkur', province: 'SD', provinceName: 'Sindh', lat: 27.7052, lon: 68.8574, elev: 67 },
+    { id: 'larkana', name: 'Larkana', province: 'SD', provinceName: 'Sindh', lat: 27.5590, lon: 68.2120, elev: 49 },
+    { id: 'nawabshah', name: 'Nawabshah', province: 'SD', provinceName: 'Sindh', lat: 26.2483, lon: 68.4096, elev: 31 },
+    { id: 'mirpur_khas', name: 'Mirpur Khas', province: 'SD', provinceName: 'Sindh', lat: 25.5276, lon: 69.0159, elev: 19 },
+    { id: 'jacobabad', name: 'Jacobabad', province: 'SD', provinceName: 'Sindh', lat: 28.2810, lon: 68.4388, elev: 56 },
+    { id: 'badin', name: 'Badin', province: 'SD', provinceName: 'Sindh', lat: 24.6560, lon: 68.8380, elev: 10 },
+    { id: 'thatta', name: 'Thatta', province: 'SD', provinceName: 'Sindh', lat: 24.7461, lon: 67.9243, elev: 12 },
+    { id: 'khairpur', name: 'Khairpur', province: 'SD', provinceName: 'Sindh', lat: 27.5295, lon: 68.7592, elev: 61 },
+    { id: 'dadu', name: 'Dadu', province: 'SD', provinceName: 'Sindh', lat: 26.7329, lon: 67.7763, elev: 41 },
+    { id: 'umerkot', name: 'Umerkot', province: 'SD', provinceName: 'Sindh', lat: 25.3616, lon: 69.7362, elev: 23 },
+    { id: 'mithi', name: 'Mithi', province: 'SD', provinceName: 'Sindh', lat: 24.7370, lon: 69.7971, elev: 42 },
+    // Khyber Pakhtunkhwa
+    { id: 'peshawar', name: 'Peshawar', province: 'KP', provinceName: 'Khyber Pakhtunkhwa', lat: 34.0151, lon: 71.5249, elev: 359 },
+    { id: 'abbottabad', name: 'Abbottabad', province: 'KP', provinceName: 'Khyber Pakhtunkhwa', lat: 34.1688, lon: 73.2215, elev: 1256 },
+    { id: 'swat', name: 'Mingora (Swat)', province: 'KP', provinceName: 'Khyber Pakhtunkhwa', lat: 34.7717, lon: 72.3602, elev: 984 },
+    { id: 'mardan', name: 'Mardan', province: 'KP', provinceName: 'Khyber Pakhtunkhwa', lat: 34.1986, lon: 72.0404, elev: 283 },
+    { id: 'chitral', name: 'Chitral', province: 'KP', provinceName: 'Khyber Pakhtunkhwa', lat: 35.8518, lon: 71.7864, elev: 1500 },
+    { id: 'naran', name: 'Naran', province: 'KP', provinceName: 'Khyber Pakhtunkhwa', lat: 34.9093, lon: 73.6507, elev: 2409 },
+    { id: 'mansehra', name: 'Mansehra', province: 'KP', provinceName: 'Khyber Pakhtunkhwa', lat: 34.3333, lon: 73.2000, elev: 1088 },
+    { id: 'kohat', name: 'Kohat', province: 'KP', provinceName: 'Khyber Pakhtunkhwa', lat: 33.5889, lon: 71.4429, elev: 489 },
+    { id: 'bannu', name: 'Bannu', province: 'KP', provinceName: 'Khyber Pakhtunkhwa', lat: 32.9889, lon: 70.6056, elev: 371 },
+    { id: 'di_khan', name: 'Dera Ismail Khan', province: 'KP', provinceName: 'Khyber Pakhtunkhwa', lat: 31.8326, lon: 70.9024, elev: 165 },
+    { id: 'dir', name: 'Dir', province: 'KP', provinceName: 'Khyber Pakhtunkhwa', lat: 35.2074, lon: 71.8768, elev: 1420 },
+    { id: 'haripur', name: 'Haripur', province: 'KP', provinceName: 'Khyber Pakhtunkhwa', lat: 33.9942, lon: 72.9333, elev: 520 },
+    { id: 'nowshera', name: 'Nowshera', province: 'KP', provinceName: 'Khyber Pakhtunkhwa', lat: 34.0153, lon: 71.9747, elev: 290 },
+    // Balochistan
+    { id: 'quetta', name: 'Quetta', province: 'BA', provinceName: 'Balochistan', lat: 30.1798, lon: 66.9750, elev: 1680 },
+    { id: 'gwadar', name: 'Gwadar', province: 'BA', provinceName: 'Balochistan', lat: 25.1216, lon: 62.3254, elev: 10 },
+    { id: 'turbat', name: 'Turbat', province: 'BA', provinceName: 'Balochistan', lat: 26.0020, lon: 63.0440, elev: 129 },
+    { id: 'zhob', name: 'Zhob', province: 'BA', provinceName: 'Balochistan', lat: 31.3417, lon: 69.4486, elev: 1405 },
+    { id: 'khuzdar', name: 'Khuzdar', province: 'BA', provinceName: 'Balochistan', lat: 27.8000, lon: 66.6167, elev: 1237 },
+    { id: 'sibi', name: 'Sibi', province: 'BA', provinceName: 'Balochistan', lat: 29.5430, lon: 67.8773, elev: 133 },
+    { id: 'chaman', name: 'Chaman', province: 'BA', provinceName: 'Balochistan', lat: 30.9210, lon: 66.4597, elev: 1338 },
+    { id: 'panjgur', name: 'Panjgur', province: 'BA', provinceName: 'Balochistan', lat: 26.9718, lon: 64.0882, elev: 981 },
+    { id: 'pasni', name: 'Pasni', province: 'BA', provinceName: 'Balochistan', lat: 25.2631, lon: 63.4692, elev: 10 },
+    { id: 'ormara', name: 'Ormara', province: 'BA', provinceName: 'Balochistan', lat: 25.2088, lon: 64.6357, elev: 10 },
+    { id: 'jiwani', name: 'Jiwani', province: 'BA', provinceName: 'Balochistan', lat: 25.0538, lon: 61.7429, elev: 57 },
+    { id: 'ziarat', name: 'Ziarat', province: 'BA', provinceName: 'Balochistan', lat: 30.3824, lon: 67.7256, elev: 2543 },
+    { id: 'nushki', name: 'Nushki', province: 'BA', provinceName: 'Balochistan', lat: 29.5522, lon: 66.0215, elev: 1020 },
+    { id: 'loralai', name: 'Loralai', province: 'BA', provinceName: 'Balochistan', lat: 30.3705, lon: 68.5979, elev: 1433 },
+    // Gilgit-Baltistan
+    { id: 'gilgit', name: 'Gilgit', province: 'GB', provinceName: 'Gilgit-Baltistan', lat: 35.9208, lon: 74.3142, elev: 1500 },
+    { id: 'skardu', name: 'Skardu', province: 'GB', provinceName: 'Gilgit-Baltistan', lat: 35.2971, lon: 75.6333, elev: 2228 },
+    { id: 'hunza', name: 'Karimabad (Hunza)', province: 'GB', provinceName: 'Gilgit-Baltistan', lat: 36.3167, lon: 74.6500, elev: 2438 },
+    { id: 'chilas', name: 'Chilas', province: 'GB', provinceName: 'Gilgit-Baltistan', lat: 35.4206, lon: 74.0967, elev: 1265 },
+    { id: 'astore', name: 'Astore', province: 'GB', provinceName: 'Gilgit-Baltistan', lat: 35.3667, lon: 74.8500, elev: 2546 },
+    { id: 'gupis', name: 'Gupis', province: 'GB', provinceName: 'Gilgit-Baltistan', lat: 36.2286, lon: 73.4436, elev: 2156 },
+    // Azad Jammu & Kashmir
+    { id: 'muzaffarabad', name: 'Muzaffarabad', province: 'AJK', provinceName: 'Azad Jammu & Kashmir', lat: 34.3700, lon: 73.4711, elev: 737 },
+    { id: 'mirpur', name: 'Mirpur', province: 'AJK', provinceName: 'Azad Jammu & Kashmir', lat: 33.1484, lon: 73.7518, elev: 459 },
+    { id: 'rawalakot', name: 'Rawalakot', province: 'AJK', provinceName: 'Azad Jammu & Kashmir', lat: 33.8578, lon: 73.7604, elev: 1638 },
+    { id: 'kotli', name: 'Kotli', province: 'AJK', provinceName: 'Azad Jammu & Kashmir', lat: 33.5184, lon: 73.9022, elev: 610 },
+    { id: 'neelum', name: 'Athmuqam (Neelum)', province: 'AJK', provinceName: 'Azad Jammu & Kashmir', lat: 34.5880, lon: 73.9090, elev: 1371 }
+  ],
+
+  // 27 Verified Pakistan ICAO METAR Stations
+  STATIONS: [
+    { icao: 'OPKC', name: 'Jinnah International', city: 'Karachi', province: 'SD', lat: 24.9065, lon: 67.1608, elev: 30 },
+    { icao: 'OPLA', name: 'Allama Iqbal International', city: 'Lahore', province: 'PB', lat: 31.5216, lon: 74.4036, elev: 217 },
+    { icao: 'OPIS', name: 'Islamabad International', city: 'Islamabad', province: 'ICT', lat: 33.5490, lon: 72.8257, elev: 508 },
+    { icao: 'OPPS', name: 'Bacha Khan International', city: 'Peshawar', province: 'KP', lat: 33.9939, lon: 71.5146, elev: 353 },
+    { icao: 'OPQT', name: 'Quetta International', city: 'Quetta', province: 'BA', lat: 30.2514, lon: 66.9378, elev: 1605 },
+    { icao: 'OPMT', name: 'Multan International', city: 'Multan', province: 'PB', lat: 30.2032, lon: 71.4191, elev: 123 },
+    { icao: 'OPFA', name: 'Faisalabad International', city: 'Faisalabad', province: 'PB', lat: 31.3650, lon: 72.9948, elev: 185 },
+    { icao: 'OPST', name: 'Sialkot International', city: 'Sialkot', province: 'PB', lat: 32.5356, lon: 74.3639, elev: 255 },
+    { icao: 'OPBW', name: 'Bahawalpur Airport', city: 'Bahawalpur', province: 'PB', lat: 29.3481, lon: 71.7180, elev: 119 },
+    { icao: 'OPRK', name: 'Shaikh Zayed Intl', city: 'Rahim Yar Khan', province: 'PB', lat: 28.3839, lon: 70.2796, elev: 83 },
+    { icao: 'OPDG', name: 'Dera Ghazi Khan Intl', city: 'D.G. Khan', province: 'PB', lat: 29.9608, lon: 70.4858, elev: 149 },
+    { icao: 'OPSK', name: 'Sukkur Airport', city: 'Sukkur', province: 'SD', lat: 27.7219, lon: 68.7917, elev: 60 },
+    { icao: 'OPNH', name: 'Nawabshah Airport', city: 'Nawabshah', province: 'SD', lat: 26.2194, lon: 68.3900, elev: 29 },
+    { icao: 'OPMJ', name: 'Moenjodaro Airport', city: 'Moenjodaro', province: 'SD', lat: 27.3353, lon: 68.1431, elev: 47 },
+    { icao: 'OPGD', name: 'Gwadar International', city: 'Gwadar', province: 'BA', lat: 25.2333, lon: 62.3295, elev: 29 },
+    { icao: 'OPPG', name: 'Panjgur Airport', city: 'Panjgur', province: 'BA', lat: 26.9547, lon: 64.1325, elev: 1002 },
+    { icao: 'OPJI', name: 'Jiwani Airport', city: 'Jiwani', province: 'BA', lat: 25.0678, lon: 61.8054, elev: 56 },
+    { icao: 'OPOR', name: 'Ormara Airport', city: 'Ormara', province: 'BA', lat: 25.2747, lon: 64.5861, elev: 3 },
+    { icao: 'OPPI', name: 'Pasni Airport', city: 'Pasni', province: 'BA', lat: 25.2900, lon: 63.3442, elev: 10 },
+    { icao: 'OPZB', name: 'Zhob Airport', city: 'Zhob', province: 'BA', lat: 31.3583, lon: 69.4636, elev: 1441 },
+    { icao: 'OPSS', name: 'Saidu Sharif Airport', city: 'Swat', province: 'KP', lat: 34.8136, lon: 72.3528, elev: 970 },
+    { icao: 'OPCH', name: 'Chitral Airport', city: 'Chitral', province: 'KP', lat: 35.8866, lon: 71.8006, elev: 1500 },
+    { icao: 'OPDI', name: 'D.I. Khan Airport', city: 'D.I. Khan', province: 'KP', lat: 31.9092, lon: 70.8964, elev: 179 },
+    { icao: 'OPBN', name: 'Bannu Airport', city: 'Bannu', province: 'KP', lat: 32.9722, lon: 70.5250, elev: 404 },
+    { icao: 'OPGT', name: 'Gilgit Airport', city: 'Gilgit', province: 'GB', lat: 35.9188, lon: 74.3336, elev: 1462 },
+    { icao: 'OPSD', name: 'Skardu Airport', city: 'Skardu', province: 'GB', lat: 35.3355, lon: 75.5360, elev: 2230 },
+    { icao: 'OPMF', name: 'Muzaffarabad Airport', city: 'Muzaffarabad', province: 'AJK', lat: 34.3389, lon: 73.5086, elev: 820 }
+  ]
+};

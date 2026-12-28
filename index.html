@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#060d1a" />
+  <meta name="description" content="PakMet — Advanced Pakistan weather intelligence platform featuring 9-model NWP consensus, live station observations, Meteosat-9 IODC satellite imagery, RainViewer radar maps, and upper-air analysis." />
+  <title>PakMet — Advanced Pakistan Weather Intelligence</title>
+  <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg" />
+
+  <!-- Typography: Space Grotesk, Inter, JetBrains Mono (graceful local system fallbacks) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Leaflet 1.9.4 for interactive slippy maps & WMS overlays -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+
+  <link rel="stylesheet" href="./css/styles.css" />
+</head>
+<body>
+  <div class="ambient-glow ambient-glow-1" aria-hidden="true"></div>
+  <div class="ambient-glow ambient-glow-2" aria-hidden="true"></div>
+
+  <div class="app-shell">
+    <!-- Top Command Bar -->
+    <header class="topbar">
+      <div class="topbar-brand">
+        <img src="./assets/favicon.svg" alt="PakMet Logo" class="brand-logo" width="32" height="32" />
+        <div class="brand-text">
+          <div class="brand-title-row">
+            <span class="brand-name">PAKMET</span>
+            <span class="brand-city-pill" id="topbar-city-label">Islamabad</span>
+          </div>
+          <span class="brand-subtitle">PKT (UTC+5) · 9-Model Weather Intelligence</span>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button class="icon-btn" id="btn-open-search" type="button" title="Search Pakistan cities" aria-label="Search Pakistan cities">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        </button>
+        <button class="icon-btn" id="btn-open-settings" type="button" title="API & Proxy Settings" aria-label="Open API and CORS proxy settings">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        </button>
+        <button class="icon-btn accent" id="btn-refresh-all" type="button" title="Refresh all live feeds" aria-label="Refresh all live weather data">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <div class="workspace-body">
+      <!-- Navigation Rail (Desktop) / Bottom Dock (Mobile) -->
+      <nav class="nav-dock" id="nav-dock" aria-label="Main navigation">
+        <a href="#home" class="nav-item active" data-section="home">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+          <span>Home</span>
+        </a>
+        <a href="#forecast" class="nav-item" data-section="forecast">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          <span>Forecast</span>
+        </a>
+        <a href="#models" class="nav-item" data-section="models">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><circle cx="19" cy="5" r="2"/><circle cx="5" cy="5" r="2"/><circle cx="5" cy="19" r="2"/><circle cx="19" cy="19" r="2"/><path d="M14.2 9.8 17.6 6.4M9.8 9.8 6.4 6.4M9.8 14.2 6.4 17.6M14.2 14.2 17.6 17.6"/></svg>
+          <span>Models</span>
+        </a>
+        <a href="#stations" class="nav-item" data-section="stations">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="2"/><path d="M16.24 7.76a6 6 0 0 1 0 8.49m-8.48-.01a6 6 0 0 1 0-8.49m11.31-2.82a10 10 0 0 1 0 14.14m-14.14 0a10 10 0 0 1 0-14.14"/></svg>
+          <span>Stations</span>
+        </a>
+        <a href="#satellite" class="nav-item" data-section="satellite">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M13 7 9 3 5 7l4 4"/><path d="m17 11 4 4-4 4-4-4"/><path d="m8 12 4 4 6-6-4-4z"/><path d="m16 8 3-3"/><path d="M9 21a6 6 0 0 0-6-6"/></svg>
+          <span>Satellite</span>
+        </a>
+        <a href="#maps" class="nav-item" data-section="maps">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg>
+          <span>Maps</span>
+        </a>
+        <a href="#analysis" class="nav-item" data-section="analysis">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+          <span>Analysis</span>
+        </a>
+      </nav>
+
+      <!-- Main Content Container -->
+      <main class="main-content">
+        <div id="status-toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+        <section id="section-home" class="page-section active" aria-label="Home Dashboard"></section>
+        <section id="section-forecast" class="page-section" aria-label="Hourly and 10-Day Forecast"></section>
+        <section id="section-models" class="page-section" aria-label="Nine-Model NWP Comparison"></section>
+        <section id="section-stations" class="page-section" aria-label="Live Weather Stations"></section>
+        <section id="section-satellite" class="page-section" aria-label="Meteosat-9 Satellite Imagery">
+          <div id="satellite-mount"></div>
+        </section>
+        <section id="section-maps" class="page-section" aria-label="Interactive Weather Maps">
+          <div id="maps-mount"></div>
+        </section>
+        <section id="section-analysis" class="page-section" aria-label="Meteorological Analysis"></section>
+      </main>
+    </div>
+  </div>
+
+  <!-- City Search & Province Browser Modal -->
+  <div id="city-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="city-modal-title">
+    <div class="modal-panel glass-card">
+      <div class="modal-header">
+        <h2 id="city-modal-title">Pakistan Locations</h2>
+        <button class="icon-btn" id="btn-close-search" type="button" aria-label="Close city search">✕</button>
+      </div>
+      <div class="search-input-wrap">
+        <input type="search" id="city-search-input" placeholder="Search any city or town in Pakistan (live geocoding)..." autocomplete="off" />
+      </div>
+      <div class="chip-row" id="province-chips"></div>
+      <div class="city-list" id="city-list-results"></div>
+    </div>
+  </div>
+
+  <!-- Settings / Optional METAR CORS Proxy Modal -->
+  <div id="settings-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="settings-modal-title">
+    <div class="modal-panel glass-card">
+      <div class="modal-header">
+        <h2 id="settings-modal-title">Data Feed &amp; Proxy Settings</h2>
+        <button class="icon-btn" id="btn-close-settings" type="button" aria-label="Close settings">✕</button>
+      </div>
+      <p class="muted-text">
+        Open-Meteo (9 NWP models, geocoding, upper-air) and RainViewer (radar &amp; IR tiles) allow direct browser CORS on GitHub Pages.
+        <strong>AviationWeather.gov METAR</strong> and <strong>EUMETSAT GetCapabilities XML</strong> block direct browser scripts due to CORS headers.
+      </p>
+      <div class="form-group">
+        <label for="proxy-url-input">Optional Custom Proxy Base URL (e.g. your own Cloudflare Worker)</label>
+        <input type="url" id="proxy-url-input" placeholder="https://your-worker.yourname.workers.dev/?url=" />
+        <small class="hint">Stored locally in your browser only. Leave blank to use direct requests. See <code>docs/API_AND_LIMITATIONS.md</code> for a ready-to-deploy proxy snippet.</small>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary" id="btn-clear-cache" type="button">Clear Local Cache</button>
+        <button class="btn-primary" id="btn-save-settings" type="button">Save &amp; Refresh</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Fullscreen Satellite Lightbox -->
+  <div id="satellite-fullscreen" class="fullscreen-overlay hidden" role="dialog" aria-modal="true" aria-label="Full-screen satellite viewer">
+    <div class="fullscreen-bar">
+      <span id="fs-sat-title" class="mono-label">Meteosat-9 IODC</span>
+      <span id="fs-sat-time" class="mono-label">--</span>
+      <button class="icon-btn" id="btn-exit-fullscreen" type="button" aria-label="Exit full screen">✕</button>
+    </div>
+    <div id="fs-sat-stage" class="fullscreen-stage"></div>
+  </div>
+
+  <!-- Leaflet JS CDN -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+
+  <!-- App Modules (order matters for zero-build GitHub Pages compatibility) -->
+  <script src="./js/config.js"></script>
+  <script src="./js/utils.js"></script>
+  <script src="./js/icons.js"></script>
+  <script src="./js/consensus.js"></script>
+  <script src="./js/charts.js"></script>
+  <script src="./js/api.js"></script>
+  <script src="./js/satellite.js"></script>
+  <script src="./js/maps.js"></script>
+  <script src="./js/app.js"></script>
+</body>
+</html>
